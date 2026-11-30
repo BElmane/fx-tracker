@@ -1,5 +1,3 @@
-# FX Tracker
-
 FX Tracker is a free Python app that shows live exchange rates and helps you know when it's a good time to convert or send money.
 
 ## The problem
@@ -38,4 +36,4 @@ Exchange rates change every day. If you send or receive money from another count
 - [Canvas Individual Project page](https://nku.instructure.com/courses/91834/pages/individual-project-page-of-bebba-elmane)
 - [Canvas Progress page](https://nku.instructure.com/courses/91834/pages/individual-project-progress-page-of-bebba-elmane-in-ase420)
 
-Made by Bebba Elmane for ASE 420 (Software Design), Fall 2026.
+Made by Bebba Elmane, Fall 2026.
