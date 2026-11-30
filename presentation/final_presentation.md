@@ -83,119 +83,54 @@ USD to MAD has a target of 10. The rate is now 10.04, so FX Tracker shows a gree
 
 ---
 
-<style scoped>
-section { font-size: 22px; }
-</style>
+## How it's built
 
-## How I built it
+FX Tracker has 3 parts, and each part has one job:
 
-FX Tracker has 3 parts. Each part has one job.
+- **Screen:** shows the 2 tabs, Convert and Watchlist
+- **Rules:** checks the input, converts money, handles targets and alerts
+- **Data:** gets rates from the internet and saves the watchlist
 
-| Part | Files | What it does |
-|---|---|---|
-| Screen | `app.py` | Shows the 2 tabs, Convert and Watchlist |
-| Rules | `RateService`, `WatchlistService` | Checks the input, converts, handles targets and alerts |
-| Data | `FrankfurterClient`, `CachingRateProvider`, `JsonWatchlistStore` | Gets rates from the internet, keeps rates for 5 minutes, saves the watchlist |
-
-The rules part only talks to abstract classes, not the real API. That makes it easy to test and easy to change later.
-
----
-
-## Pattern 1: Adapter
-
-**What it is:** a class that sits between two things that "speak" differently and translates for them, like a travel plug adapter.
-
-**Where it is in FX Tracker:** `FrankfurterClient`. The API sends web links, JSON text, and error codes like 422. The client turns that into my own `ExchangeRate` objects and my own error messages.
-
-**Why it helps:** the rest of FX Tracker never deals with JSON or web codes. If I change to another API later, only this one class changes.
-
----
-
-## Pattern 2: Strategy
-
-**What it is:** a few small classes that do the same job in different ways, so the program can pick the one it needs.
-
-**Where it is in FX Tracker:** the alert rules.
-- `AtOrAboveRule`: "tell me when the rate goes up to 10"
-- `AtOrBelowRule`: "tell me when the rate goes down to 9.5"
-
-Both have the same method, `is_met()`. The watchlist picks one and calls it.
-
-**Why it helps:** to add a new kind of alert, I just add a new class. The watchlist code doesn't change (Open/Closed Principle).
-
----
-
-## Pattern 3: Proxy
-
-**What it is:** a class that stands in front of the real one and handles some requests by itself.
-
-**Where it is in FX Tracker:** `CachingRateProvider` sits in front of `FrankfurterClient` and remembers each rate for 5 minutes.
-
-**Why it helps:** the watchlist asks for the same rates many times. Now only the first request goes to the internet, so the app is faster. It has the same methods as the real client, so nothing else in FX Tracker had to change.
-
----
-
-## Other design ideas I used
-
-- Abstraction: `RateProvider`, `WatchlistStore`, and `AlertRule` are contracts that say what each part must do
-- Dependency Injection: the data source, the save file, and even today's date are passed in, so they can be swapped in tests
-- Encapsulation: the data classes are frozen, so a rate can't be changed by mistake
-- Single Responsibility: the screen, the rules, and the data are in separate files
-- No magic numbers: all settings are in `config.py`
-
----
-
-## How I cleaned up the code
-
-- Moved the shared test objects into one file, `tests/fakes.py`, instead of copying them in every test file
-- Two methods built rates the same way, so I made one helper they both use (`_to_exchange_rate`)
-- Two methods checked currency codes the same way, so I made `_clean_pair`
-- The `main()` function was doing too much, so I split it into `show_converter` and `show_watchlist`
+Because each part is separate, I can change or test one part without breaking the others.
 
 ---
 
 <style scoped>
-section { font-size: 22px; }
+section { font-size: 24px; }
 </style>
+
+## Design patterns I used
+
+**Adapter** (`FrankfurterClient`)
+Translates the API's web data into objects my app understands, like a travel plug adapter.
+
+**Strategy** (`AtOrAboveRule`, `AtOrBelowRule`)
+Two ways to check a target, "goes up to" or "goes down to." A new kind of alert is just a new class.
+
+**Proxy** (`CachingRateProvider`)
+Remembers each rate for 5 minutes, so the app doesn't ask the internet again and again. This made the watchlist faster.
+
+---
 
 ## Testing
 
-| Type | How many | What it checks |
-|---|---:|---|
-| Unit | 63 | Each class by itself |
-| Integration | 8 | The real classes working together |
-| Regression | 9 | Tricky cases that must keep working |
-| Acceptance | 9 | A robot uses FX Tracker like a real user |
+89 tests in 4 types:
+
+- **Unit (63):** each part by itself
+- **Integration (8):** the parts working together
+- **Regression (9):** tricky cases that must keep working
+- **Acceptance (9):** a robot uses FX Tracker like a real user
 
 ![w:420](images/final_tests.png)
-
-Most tests use test doubles (stand-in objects for testing) instead of the real internet, so they are fast and give the same result every time.
 
 ---
 
 ## What I learned
 
-What went well:
-- Dependency Injection made testing much easier
-- The design patterns from class made FX Tracker better (the cache made the watchlist faster)
-
-What was hard:
-- Small Git mistakes, like editing the same file on GitHub and on my laptop
-
-Next time:
-- Run the tests before every commit
-
----
-
-## Where to find everything
-
-- Website: https://belmane.github.io/fx-tracker/
-- GitHub: https://github.com/BElmane/fx-tracker
-- User Manual and Architecture document are in the `docs` folder
-- The README explains how to install, run, and test FX Tracker
+- Splitting the app into small parts made it much easier to test and change
+- The design patterns from class made FX Tracker better, like the cache making the watchlist faster
+- Next time, I'll run the tests before every commit
 
 ---
 
 # Thank you!
-
-Any questions?
