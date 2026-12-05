@@ -114,3 +114,7 @@ fx-tracker/
 - Sprint 1 Review slides: [presentation/sprint1_review.md](presentation/sprint1_review.md)
 - Canvas Individual Project page: https://nku.instructure.com/courses/91834/pages/individual-project-page-of-bebba-elmane
 - Canvas Individual Project Progress page: https://nku.instructure.com/courses/91834/pages/individual-project-progress-page-of-bebba-elmane-in-ase420
+- User Manual (PDF): [docs/user_manual.pdf](docs/user_manual.pdf)
+- Architecture Document (PDF): [docs/architecture.pdf](docs/architecture.pdf)
+- UML class diagram: [docs/images/class_diagram.png](docs/images/class_diagram.png)
+- Final presentation: [presentation/final_presentation.pdf](presentation/final_presentation.pdf)
